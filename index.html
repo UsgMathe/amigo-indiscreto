@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Amigo Secreto da Família</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fonte Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-gradient-to-b from-rose-50 via-amber-50/40 to-slate-50 text-slate-800 min-h-screen font-sans antialiased selection:bg-rose-200 selection:text-rose-900">
+
+  <!-- Container Principal -->
+  <div class="max-w-xl mx-auto px-4 py-6 sm:py-10">
+
+    <!-- Cabeçalho -->
+    <header class="text-center mb-6 sm:mb-8">
+      <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-rose-500 to-amber-500 text-white shadow-lg shadow-rose-200 mb-3 text-3xl">
+        🎁
+      </div>
+      <h1 id="header-title" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+        Amigo Secreto
+      </h1>
+      <p id="header-subtitle" class="text-slate-600 text-sm sm:text-base mt-1">
+        Simples, sem cadastro e sem spoiler para quem organiza.
+      </p>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- MODO 1: ADMINISTRADOR (CRIAR EVENTO E PARTICIPANTES)      -->
+    <!-- ========================================================= -->
+    <main id="view-admin-setup" class="hidden space-y-5">
+
+      <!-- Botão discreto para quem já tem um código -->
+      <div class="flex justify-center">
+        <button
+          id="btn-open-code-modal"
+          type="button"
+          class="inline-flex items-center gap-2 text-sm font-medium text-rose-700 bg-rose-100/80 hover:bg-rose-100 active:scale-[0.98] px-4 py-2.5 rounded-full transition"
+        >
+          <span>🔑</span>
+          <span>Já tenho um código de revelação</span>
+        </button>
+      </div>
+
+      <!-- Card: Detalhes do Evento -->
+      <section class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-5 sm:p-6 space-y-4">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">🎉</span>
+          <h2 class="text-lg font-bold text-slate-900">Detalhes do Evento</h2>
+          <span class="text-xs font-medium text-slate-400 ml-auto">Opcional</span>
+        </div>
+
+        <div>
+          <label for="input-event-name" class="block text-sm font-semibold text-slate-700 mb-1.5">
+            Nome do evento
+          </label>
+          <input
+            id="input-event-name"
+            type="text"
+            placeholder="Ex: Amigo Secreto da Família"
+            value="Amigo Secreto da Família"
+            class="w-full rounded-2xl border border-slate-300 px-4 py-3 text-base text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition"
+          />
+        </div>
+
+        <div>
+          <label for="input-event-date" class="block text-sm font-semibold text-slate-700 mb-1.5">
+            Data da troca/revelação
+          </label>
+          <input
+            id="input-event-date"
+            type="text"
+            placeholder="Ex: 24/12 na casa da vó"
+            class="w-full rounded-2xl border border-slate-300 px-4 py-3 text-base text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition"
+          />
+        </div>
+
+        <div class="space-y-2">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="input-event-value-min" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                Valor mínimo (De R$)
+              </label>
+              <input
+                id="input-event-value-min"
+                type="text"
+                inputmode="decimal"
+                placeholder="Ex: 50"
+                class="w-full rounded-2xl border border-slate-300 px-4 py-3 text-base text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition"
+              />
+            </div>
+            <div>
+              <label for="input-event-value-max" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                Valor máximo (Até R$)
+              </label>
+              <input
+                id="input-event-value-max"
+                type="text"
+                inputmode="decimal"
+                placeholder="Ex: 100"
+                class="w-full rounded-2xl border border-slate-300 px-4 py-3 text-base text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition"
+              />
+            </div>
+          </div>
+          <p id="value-range-error" class="hidden text-sm text-rose-600 font-medium bg-rose-50 border border-rose-200 px-3.5 py-2 rounded-xl">
+            ⚠️ O valor mínimo ("De") não pode ser maior que o valor máximo ("Até").
+          </p>
+        </div>
+      </section>
+
+      <!-- Card: Participantes -->
+      <section class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-5 sm:p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">👨‍👩‍👧‍👦</span>
+            <h2 class="text-lg font-bold text-slate-900">Participantes</h2>
+          </div>
+          <span id="participant-count-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-600">
+            0 pessoas
+          </span>
+        </div>
+
+        <!-- Formulário de adição -->
+        <form id="form-add-participant" class="flex gap-2">
+          <input
+            id="input-participant-name"
+            type="text"
+            autocomplete="off"
+            placeholder="Digite o nome (ex: Tia Maria)"
+            class="flex-1 min-w-0 rounded-2xl border border-slate-300 px-4 py-3 text-base text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition"
+          />
+          <button
+            type="submit"
+            class="shrink-0 bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white font-semibold px-5 py-3 rounded-2xl transition shadow-sm"
+          >
+            Adicionar
+          </button>
+        </form>
+
+        <!-- Mensagem de erro ao adicionar -->
+        <p id="participant-error" class="hidden text-sm text-rose-600 font-medium bg-rose-50 px-3.5 py-2 rounded-xl"></p>
+
+        <!-- Lista de participantes -->
+        <ul id="participant-list" class="space-y-2"></ul>
+
+        <!-- Estado vazio -->
+        <div id="participant-empty" class="text-center py-6 px-4 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-slate-500 text-sm">
+          Adicione pelo menos <strong>3 pessoas</strong> para realizar o sorteio.
+        </div>
+      </section>
+
+      <!-- Card Expansível: Restrições -->
+      <section class="bg-white rounded-3xl shadow-sm border border-slate-200/80 overflow-hidden">
+        <button
+          id="btn-toggle-restrictions"
+          type="button"
+          class="w-full flex items-center justify-between p-5 sm:p-6 text-left hover:bg-slate-50/70 transition"
+        >
+          <div class="flex items-center gap-2">
+            <span class="text-xl">🚫</span>
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Restrições (quem não pode tirar quem)</h2>
+              <p class="text-xs sm:text-sm text-slate-500">Opcional — útil para evitar que casais se tirem</p>
+            </div>
+          </div>
+          <span id="restrictions-chevron" class="text-slate-400 text-xl transition-transform duration-200">▾</span>
+        </button>
+
+        <div id="restrictions-panel" class="hidden px-5 sm:px-6 pb-6 pt-1 space-y-4 border-t border-slate-100">
+          <div id="restrictions-need-more" class="text-sm text-slate-500 bg-slate-50 p-3.5 rounded-2xl">
+            Adicione pelo menos 3 participantes acima para configurar restrições.
+          </div>
+
+          <div id="restrictions-controls" class="hidden space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="select-res-from" class="block text-xs font-semibold text-slate-600 mb-1">Esta pessoa...</label>
+                <select id="select-res-from" class="w-full rounded-2xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-500"></select>
+              </div>
+              <div>
+                <label for="select-res-to" class="block text-xs font-semibold text-slate-600 mb-1">...não pode tirar:</label>
+                <select id="select-res-to" class="w-full rounded-2xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-500"></select>
+              </div>
+            </div>
+
+            <label class="flex items-center gap-2.5 text-sm text-slate-700 cursor-pointer select-none">
+              <input id="checkbox-res-mutual" type="checkbox" checked class="w-4 h-4 rounded text-rose-600 focus:ring-rose-500 border-slate-300" />
+              <span>Bloquear nos dois sentidos (ex: casal)</span>
+            </label>
+
+            <button
+              id="btn-add-restriction"
+              type="button"
+              class="w-full sm:w-auto bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-800 font-semibold text-sm px-4 py-2.5 rounded-xl transition"
+            >
+              + Adicionar restrição
+            </button>
+
+            <p id="restriction-error" class="hidden text-sm text-rose-600 font-medium"></p>
+
+            <!-- Lista de restrições -->
+            <ul id="restriction-list" class="space-y-2 pt-1"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Mensagem de erro do sorteio -->
+      <div id="draw-error-box" class="hidden bg-rose-50 border border-rose-200 text-rose-800 rounded-2xl p-4 text-sm font-medium"></div>
+
+      <!-- Botão Principal: Realizar Sorteio -->
+      <button
+        id="btn-run-draw"
+        type="button"
+        class="w-full bg-gradient-to-r from-rose-600 to-amber-500 hover:from-rose-700 hover:to-amber-600 active:scale-[0.99] text-white font-bold text-lg py-4 px-6 rounded-2xl shadow-lg shadow-rose-200 transition flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        <span>🎲</span>
+        <span>Realizar Sorteio</span>
+      </button>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- MODO 2: DISTRIBUIÇÃO DE LINKS (ANTI-SPOILER)              -->
+    <!-- ========================================================= -->
+    <main id="view-admin-results" class="hidden space-y-5">
+
+      <!-- Banner Anti-Spoiler -->
+      <div class="bg-emerald-50 border border-emerald-200 rounded-3xl p-5 text-emerald-900 space-y-1.5">
+        <div class="flex items-center gap-2 font-bold text-base sm:text-lg">
+          <span>✅</span>
+          <span>Sorteio realizado com sucesso!</span>
+        </div>
+        <p class="text-sm text-emerald-800 leading-relaxed">
+          <strong>Modo Anti-Spoiler ativado:</strong> os nomes sorteados ficam ocultos nos links abaixo. Assim você também pode participar sem saber quem tirou quem!
+        </p>
+      </div>
+
+      <!-- Resumo do evento -->
+      <div id="results-event-summary" class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 id="results-event-name" class="font-bold text-slate-900 text-lg"></h2>
+          <p id="results-event-meta" class="text-sm text-slate-500 mt-0.5"></p>
+        </div>
+        <div id="results-progress-badge" class="text-xs font-bold px-3 py-1.5 rounded-full bg-amber-100 text-amber-800">
+          0 de 0 enviados
+        </div>
+      </div>
+
+      <!-- Card: Configuração de URL Pública (Proteção contra links blob:/locais) -->
+      <section id="public-url-card" class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-5 space-y-3.5">
+        <div id="public-url-warning" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-3.5 text-amber-900 text-sm leading-relaxed">
+          <p class="font-bold flex items-center gap-1.5">
+            <span>⚠️</span>
+            <span>Preview temporário detectado (modo somente código)</span>
+          </p>
+          <p class="mt-1 text-amber-800">
+            Este preview usa um endereço temporário (<code class="font-mono text-xs bg-amber-100 px-1 py-0.5 rounded">blob:</code> / local) que <strong>não abre no celular de outras pessoas</strong>. Para enviar links clicáveis, informe abaixo a URL pública onde este arquivo está hospedado — ou envie apenas o <strong>código de revelação</strong> pelo WhatsApp.
+          </p>
+        </div>
+
+        <div class="space-y-2">
+          <label for="input-public-url" class="block text-sm font-semibold text-slate-700">
+            🌐 URL pública onde este arquivo está hospedado
+          </label>
+          <input
+            id="input-public-url"
+            type="url"
+            inputmode="url"
+            placeholder="Ex: https://meu-amigo.pages.dev"
+            class="w-full rounded-2xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition"
+          />
+          <p id="public-url-error" class="hidden text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 px-3 py-2 rounded-xl"></p>
+          <p id="public-url-status" class="text-xs font-medium text-slate-500"></p>
+        </div>
+
+        <label id="url-no-hash-wrapper" class="flex items-start gap-2.5 text-sm text-slate-700 cursor-pointer select-none pt-1">
+          <input
+            id="checkbox-url-no-hash"
+            type="checkbox"
+            class="mt-0.5 w-4 h-4 rounded text-rose-600 focus:ring-rose-500 border-slate-300"
+          />
+          <span class="text-xs sm:text-sm leading-snug">
+            Usar link apenas para abrir o site <strong>(sem <code class="font-mono text-xs">#s=</code> na URL)</strong> — útil para plataformas que removem o hash, enviando o link limpo + código para colar.
+          </span>
+        </label>
+      </section>
+
+      <!-- Lista de participantes com ações -->
+      <div id="results-list" class="space-y-3"></div>
+
+      <!-- Ação para novo sorteio -->
+      <div class="pt-4 flex flex-col sm:flex-row gap-3">
+        <button
+          id="btn-new-draw"
+          type="button"
+          class="w-full bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 font-semibold py-3.5 px-5 rounded-2xl transition active:scale-[0.99]"
+        >
+          🔄 Fazer novo sorteio
+        </button>
+      </div>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- MODO 3: REVELAÇÃO (PARTICIPANTE)                          -->
+    <!-- ========================================================= -->
+    <main id="view-reveal" class="hidden space-y-5">
+
+      <!-- Card de Revelação -->
+      <section class="bg-white rounded-3xl shadow-md border border-slate-200/80 p-6 sm:p-8 text-center space-y-6">
+
+        <!-- Detalhes do evento -->
+        <div class="space-y-2 pb-4 border-b border-slate-100">
+          <span class="inline-block text-xs font-bold uppercase tracking-wider text-rose-600 bg-rose-50 px-3 py-1 rounded-full">
+            Convite Oficial
+          </span>
+          <h2 id="reveal-event-name" class="text-2xl font-extrabold text-slate-900"></h2>
+          <div id="reveal-event-details" class="flex flex-wrap items-center justify-center gap-2 text-sm text-slate-600"></div>
+        </div>
+
+        <!-- Saudação -->
+        <div class="space-y-2">
+          <p class="text-slate-500 text-sm font-medium">Este link é exclusivo para:</p>
+          <h3 id="reveal-giver-name" class="text-3xl font-extrabold text-slate-900"></h3>
+          <p class="text-sm text-amber-700 bg-amber-50 border border-amber-200/80 rounded-2xl px-4 py-3 inline-block mt-2">
+            👀 Olhe para os lados e garanta que <strong>ninguém está vendo sua tela</strong> antes de revelar!
+          </p>
+        </div>
+
+        <!-- Área do Botão / Resultado -->
+        <div id="reveal-hidden-state" class="pt-2">
+          <button
+            id="btn-reveal-secret"
+            type="button"
+            class="w-full bg-gradient-to-r from-rose-600 to-amber-500 hover:from-rose-700 hover:to-amber-600 active:scale-[0.98] text-white font-bold text-lg py-4 px-6 rounded-2xl shadow-lg shadow-rose-200 transition"
+          >
+            🎁 Revelar meu Amigo Secreto
+          </button>
+        </div>
+
+        <div id="reveal-shown-state" class="hidden pt-2 space-y-5">
+          <div class="bg-gradient-to-br from-rose-500 to-amber-500 rounded-3xl p-6 sm:p-8 text-white shadow-lg shadow-rose-200 transform transition-all duration-300">
+            <p class="text-rose-100 text-sm font-semibold uppercase tracking-wider mb-2">
+              Você tirou:
+            </p>
+            <p id="reveal-receiver-name" class="text-3xl sm:text-4xl font-extrabold tracking-tight break-words"></p>
+            <p class="text-rose-100 text-xs mt-3">
+              🤫 Guarde bem esse segredo!
+            </p>
+          </div>
+
+          <button
+            id="btn-hide-secret"
+            type="button"
+            class="w-full bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-700 font-semibold py-3.5 px-5 rounded-2xl transition"
+          >
+            🙈 Esconder novamente
+          </button>
+        </div>
+      </section>
+
+      <!-- Link discreto para criar outro sorteio -->
+      <div class="text-center pt-2">
+        <button
+          id="btn-go-home-from-reveal"
+          type="button"
+          class="text-sm text-slate-500 hover:text-slate-800 underline underline-offset-4 transition"
+        >
+          Quer organizar um sorteio também? Criar novo Amigo Secreto
+        </button>
+      </div>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- MODO 4: ERRO DE LINK / CÓDIGO INVÁLIDO                    -->
+    <!-- ========================================================= -->
+    <main id="view-invalid-token" class="hidden">
+      <section class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 sm:p-8 text-center space-y-4">
+        <div class="text-4xl">😕</div>
+        <h2 class="text-xl font-bold text-slate-900">Ops! Código ou link inválido</h2>
+        <p class="text-sm text-slate-600 leading-relaxed">
+          Não conseguimos ler o seu convite. Peça para quem organizou o sorteio enviar o link ou o código novamente.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-3 pt-2">
+          <button
+            id="btn-try-code-again"
+            type="button"
+            class="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-semibold py-3 px-4 rounded-2xl transition"
+          >
+            Digitar código manualmente
+          </button>
+          <button
+            id="btn-back-to-start"
+            type="button"
+            class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold py-3 px-4 rounded-2xl transition"
+          >
+            Ir para o início
+          </button>
+        </div>
+      </section>
+    </main>
+
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: INSERIR CÓDIGO MANUALMENTE                         -->
+  <!-- ========================================================= -->
+  <div id="modal-code" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-xl max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-slate-900">🔑 Inserir código de revelação</h3>
+        <button id="btn-close-code-modal" type="button" class="text-slate-400 hover:text-slate-700 text-2xl leading-none px-2">&times;</button>
+      </div>
+      <p class="text-sm text-slate-600">
+        Cole abaixo o código (ou o link completo) que você recebeu do organizador:
+      </p>
+      <textarea
+        id="input-manual-code"
+        rows="3"
+        placeholder="Cole o código aqui..."
+        class="w-full rounded-2xl border border-slate-300 px-4 py-3 text-sm font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-500"
+      ></textarea>
+      <p id="manual-code-error" class="hidden text-sm text-rose-600 font-medium"></p>
+      <div class="flex gap-2 pt-1">
+        <button
+          id="btn-cancel-code-modal"
+          type="button"
+          class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-3 rounded-2xl transition"
+        >
+          Cancelar
+        </button>
+        <button
+          id="btn-submit-manual-code"
+          type="button"
+          class="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-semibold py-3 rounded-2xl transition"
+        >
+          Abrir convite
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: CONFIRMAR NOVO SORTEIO                             -->
+  <!-- ========================================================= -->
+  <div id="modal-confirm-reset" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-xl max-w-md w-full p-6 space-y-4">
+      <h3 class="text-lg font-bold text-slate-900">Fazer um novo sorteio?</h3>
+      <p class="text-sm text-slate-600 leading-relaxed">
+        Isso vai apagar os links do sorteio atual desta tela. Os participantes que já receberam o link antigo continuarão vendo o resultado anterior, então avise a família se for sortear de novo.
+      </p>
+      <div class="flex gap-2 pt-2">
+        <button
+          id="btn-cancel-reset"
+          type="button"
+          class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-3 rounded-2xl transition"
+        >
+          Cancelar
+        </button>
+        <button
+          id="btn-confirm-reset"
+          type="button"
+          class="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-semibold py-3 rounded-2xl transition"
+        >
+          Sim, novo sorteio
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- TOAST DE FEEDBACK                                         -->
+  <!-- ========================================================= -->
+  <div
+    id="toast"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-sm font-medium px-5 py-3 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 whitespace-nowrap"
+  ></div>
+
+  <script>
+    /**
+     * =========================================================================
+     * SORTEIO DE AMIGO SECRETO (100% STATELESS VIA HASH + CÓDIGO OFUSCADO)
+     * =========================================================================
+     */
+
+    // Chave fixa para ofuscação XOR dos tokens
+    const XOR_KEY = 'AmigoSecretoFamilia2026!@#';
+    const STORAGE_KEY = 'amigo_secreto_admin_state_v1';
+
+    // Estado da aplicação (Modo Administrador)
+    let state = {
+      eventName: 'Amigo Secreto da Família',
+      eventValueMin: '',
+      eventValueMax: '',
+      eventDate: '',
+      publicUrl: '',
+      urlNoHash: false,
+      participants: [], // Array de strings
+      restrictions: [], // Array de { from: string, to: string }
+      drawResults: null, // Array de { name: string, token: string, sent: boolean }
+    };
+
+    // Referências de elementos do DOM
+    const views = {
+      adminSetup: document.getElementById('view-admin-setup'),
+      adminResults: document.getElementById('view-admin-results'),
+      reveal: document.getElementById('view-reveal'),
+      invalid: document.getElementById('view-invalid-token'),
+    };
+
+    // =========================================================================
+    // 1. OFUSCAÇÃO E DESOFUSCAÇÃO DO TOKEN (UTF-8 + XOR + BASE64 URL-SAFE)
+    // =========================================================================
+
+    /**
+     * Compacta o payload em array mínimo [evento, dataLocal, faixaValor, quemTirou, amigoSecreto]
+     * para gerar códigos e links significativamente mais curtos.
+     */
+    function encodeToken(payloadArray) {
+      const jsonStr = JSON.stringify(payloadArray);
+      const utf8Bytes = new TextEncoder().encode(jsonStr);
+      const keyBytes = new TextEncoder().encode(XOR_KEY);
+
+      const xored = new Uint8Array(utf8Bytes.length);
+      for (let i = 0; i < utf8Bytes.length; i++) {
+        xored[i] = utf8Bytes[i] ^ keyBytes[i % keyBytes.length];
+      }
+
+      let binary = '';
+      for (let i = 0; i < xored.length; i++) {
+        binary += String.fromCharCode(xored[i]);
+      }
+
+      // Base64 URL-safe (sem +, / ou = de padding)
+      return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    /**
+     * Decodifica tanto o formato compacto (array [e, d, v, f, t]) quanto
+     * o formato legado (objeto { e, d, v, f, t }), aceitando código puro ou URL completa.
+     */
+    function decodeToken(rawToken) {
+      try {
+        let token = (rawToken || '').trim();
+        // Caso o usuário cole a URL inteira no campo de código manual
+        if (token.includes('#s=')) {
+          token = token.split('#s=')[1].split('&')[0];
+        } else if (token.includes('?s=')) {
+          token = token.split('?s=')[1].split('&')[0].split('#')[0];
+        }
+
+        // Remove possíveis espaços ou quebras de linha acidentais ao copiar
+        token = token.replace(/\s+/g, '');
+
+        // Restaura Base64 padrão
+        let base64 = token.replace(/-/g, '+').replace(/_/g, '/');
+        while (base64.length % 4 !== 0) {
+          base64 += '=';
+        }
+
+        const binary = atob(base64);
+        const xored = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          xored[i] = binary.charCodeAt(i);
+        }
+
+        const keyBytes = new TextEncoder().encode(XOR_KEY);
+        const utf8Bytes = new Uint8Array(xored.length);
+        for (let i = 0; i < xored.length; i++) {
+          utf8Bytes[i] = xored[i] ^ keyBytes[i % keyBytes.length];
+        }
+
+        const jsonStr = new TextDecoder().decode(utf8Bytes);
+        const data = JSON.parse(jsonStr);
+
+        // Formato compacto atual: [evento, dataLocal, faixaValor, quemTirou, amigoSecreto]
+        if (Array.isArray(data) && data.length >= 5) {
+          const [e, d, v, f, t] = data;
+          if (typeof f !== 'string' || typeof t !== 'string' || !f || !t) return null;
+          return { e: e || '', d: d || '', v: v || '', f, t };
+        }
+
+        // Retrocompatibilidade com formato objeto
+        if (data && typeof data === 'object' && typeof data.f === 'string' && typeof data.t === 'string') {
+          return {
+            e: data.e || '',
+            d: data.d || '',
+            v: data.v || '',
+            f: data.f,
+            t: data.t,
+          };
+        }
+
+        return null;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    // =========================================================================
+    // 2. UTILITÁRIOS (TOAST, CLIPBOARD, PERSISTÊNCIA, URL)
+    // =========================================================================
+
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 2600);
+    }
+
+    /**
+     * Copia texto para a área de transferência usando document.execCommand('copy')
+     * para máxima compatibilidade em iframes e celulares.
+     */
+    function copyToClipboard(text) {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.top = '-9999px';
+        textarea.style.left = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.select();
+        textarea.setSelectionRange(0, text.length);
+        const ok = document.execCommand('copy');
+        document.body.removeChild(textarea);
+        return ok;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    function getBaseUrl() {
+      return window.location.href.split('#')[0].split('?')[0];
+    }
+
+    /**
+     * Valida se uma URL é pública e segura para compartilhamento.
+     * Rejeita blob:, file:, about:, data:, *.scf.usercontent.goog, localhost e 127.0.0.1.
+     * Retorna a URL limpa (sem # ou ?) ou null se inválida.
+     */
+    function validatePublicUrl(rawUrl) {
+      const trimmed = (rawUrl || '').trim();
+      if (!trimmed) return null;
+
+      // Rejeição explícita de protocolos não-públicos
+      if (/^(blob:|file:|about:|data:|javascript:)/i.test(trimmed)) {
+        return null;
+      }
+      if (!/^https?:\/\//i.test(trimmed)) {
+        return null;
+      }
+
+      try {
+        const parsed = new URL(trimmed);
+        if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+          return null;
+        }
+
+        const host = parsed.hostname.toLowerCase();
+        if (
+          !host ||
+          host === 'localhost' ||
+          host === '127.0.0.1' ||
+          host === '[::1]' ||
+          host.endsWith('.local') ||
+          host.endsWith('scf.usercontent.goog') ||
+          host.includes('scf.usercontent.goog')
+        ) {
+          return null;
+        }
+
+        // Retorna URL limpa sem hash ou query string
+        return `${parsed.origin}${parsed.pathname}`;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    /**
+     * Verifica se o ambiente atual (window.location) já é uma URL pública válida.
+     */
+    function isCurrentEnvPublic() {
+      const protocol = (window.location.protocol || '').toLowerCase();
+      if (protocol !== 'http:' && protocol !== 'https:') {
+        return false;
+      }
+      return validatePublicUrl(window.location.href) !== null;
+    }
+
+    /**
+     * Retorna a URL pública efetiva para compartilhamento:
+     * 1) Se o admin informou uma URL pública válida no campo, usa ela.
+     * 2) Senão, se o app já estiver rodando em um domínio público real, usa window.location.
+     * 3) Caso contrário (blob:/file:/preview), retorna null (modo somente código).
+     */
+    function getEffectivePublicBaseUrl() {
+      const configured = (state.publicUrl || '').trim();
+      if (configured) {
+        return validatePublicUrl(configured);
+      }
+      if (isCurrentEnvPublic()) {
+        return validatePublicUrl(getBaseUrl());
+      }
+      return null;
+    }
+
+    /**
+     * Monta o link do participante respeitando a validação de URL pública
+     * e a opção "sem #s na URL". NUNCA retorna blob:, file: ou usercontent.goog.
+     */
+    function buildParticipantLink(token) {
+      const baseUrl = getEffectivePublicBaseUrl();
+      if (!baseUrl) return null;
+      if (state.urlNoHash) {
+        return baseUrl;
+      }
+      return `${baseUrl}#s=${token}`;
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        // Ignora silenciosamente caso o navegador bloqueie localStorage
+      }
+    }
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && typeof parsed === 'object') {
+            state = {
+              eventName: parsed.eventName ?? 'Amigo Secreto da Família',
+              eventValueMin: parsed.eventValueMin ?? '',
+              eventValueMax: parsed.eventValueMax ?? '',
+              eventDate: parsed.eventDate ?? '',
+              publicUrl: parsed.publicUrl ?? '',
+              urlNoHash: Boolean(parsed.urlNoHash),
+              participants: Array.isArray(parsed.participants) ? parsed.participants : [],
+              restrictions: Array.isArray(parsed.restrictions) ? parsed.restrictions : [],
+              drawResults: Array.isArray(parsed.drawResults) ? parsed.drawResults : null,
+            };
+          }
+        }
+      } catch (err) {
+        // Mantém estado padrão
+      }
+    }
+
+    /**
+     * Converte entrada monetária flexível (ex: "50", "50,50", "R$ 100.00") em número.
+     * Retorna null se estiver vazio ou inválido.
+     */
+    function parseCurrencyValue(raw) {
+      if (raw === null || raw === undefined) return null;
+      const cleaned = String(raw).replace(/R\$/gi, '').trim();
+      if (!cleaned) return null;
+
+      // Suporta formato brasileiro (1.200,50) e ponto decimal simples (50.50)
+      let normalized = cleaned.replace(/\s+/g, '');
+      if (normalized.includes(',') && normalized.includes('.')) {
+        normalized = normalized.replace(/\./g, '').replace(',', '.');
+      } else if (normalized.includes(',')) {
+        normalized = normalized.replace(',', '.');
+      }
+
+      const num = Number(normalized);
+      if (!Number.isFinite(num) || num < 0) return null;
+      return num;
+    }
+
+    /**
+     * Formata número no padrão monetário brasileiro (ex: 50 -> "R$ 50,00").
+     */
+    function formatCurrencyBR(num) {
+      return `R$ ${num.toLocaleString('pt-BR', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      })}`;
+    }
+
+    /**
+     * Retorna a faixa de valor formatada conforme os campos preenchidos.
+     */
+    function getFormattedValueRange(minRaw, maxRaw) {
+      const min = parseCurrencyValue(minRaw);
+      const max = parseCurrencyValue(maxRaw);
+
+      if (min !== null && max !== null) {
+        return `De ${formatCurrencyBR(min)} até ${formatCurrencyBR(max)}`;
+      }
+      if (min !== null) {
+        return `A partir de ${formatCurrencyBR(min)}`;
+      }
+      if (max !== null) {
+        return `Até ${formatCurrencyBR(max)}`;
+      }
+      return '';
+    }
+
+    /**
+     * Valida se o valor mínimo é maior que o máximo e atualiza o alerta visual.
+     */
+    function validateValueRange() {
+      const min = parseCurrencyValue(state.eventValueMin);
+      const max = parseCurrencyValue(state.eventValueMax);
+      const errorEl = document.getElementById('value-range-error');
+      const minInput = document.getElementById('input-event-value-min');
+      const maxInput = document.getElementById('input-event-value-max');
+
+      const isInvalid = min !== null && max !== null && min > max;
+
+      if (isInvalid) {
+        errorEl.classList.remove('hidden');
+        minInput.classList.add('border-rose-500', 'ring-1', 'ring-rose-500');
+        maxInput.classList.add('border-rose-500', 'ring-1', 'ring-rose-500');
+      } else {
+        errorEl.classList.add('hidden');
+        minInput.classList.remove('border-rose-500', 'ring-1', 'ring-rose-500');
+        maxInput.classList.remove('border-rose-500', 'ring-1', 'ring-rose-500');
+      }
+
+      updateDrawButtonState();
+      return !isInvalid;
+    }
+
+    function updateDrawButtonState() {
+      const drawBtn = document.getElementById('btn-run-draw');
+      const min = parseCurrencyValue(state.eventValueMin);
+      const max = parseCurrencyValue(state.eventValueMax);
+      const hasRangeError = min !== null && max !== null && min > max;
+      drawBtn.disabled = state.participants.length < 3 || hasRangeError;
+    }
+
+    // =========================================================================
+    // 3. ALGORITMO DE SORTEIO COM BACKTRACKING (COM RESTRIÇÕES)
+    // =========================================================================
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /**
+     * Realiza o sorteio garantindo que:
+     * 1) Ninguém tire a si mesmo.
+     * 2) Todas as restrições sejam respeitadas.
+     * Usa ordenação por menor número de opções (MRV) + backtracking para ser rápido e confiável.
+     */
+    function performDraw(participants, restrictions) {
+      const n = participants.length;
+      if (n < 3) return null;
+
+      // Mapa de restrições para consulta O(1)
+      const forbidden = new Set(restrictions.map((r) => `${r.from}|||${r.to}`));
+
+      // Pré-calcula candidatos válidos para cada participante (já embaralhados)
+      const candidatesMap = new Map();
+      for (const giver of participants) {
+        const validReceivers = participants.filter(
+          (receiver) => receiver !== giver && !forbidden.has(`${giver}|||${receiver}`)
+        );
+        if (validReceivers.length === 0) return null;
+        candidatesMap.set(giver, shuffleArray(validReceivers));
+      }
+
+      // Ordena quem tem menos opções primeiro (acelera muito o backtracking)
+      const orderedGivers = [...participants].sort(
+        (a, b) => candidatesMap.get(a).length - candidatesMap.get(b).length
+      );
+
+      const usedReceivers = new Set();
+      const assignment = new Map();
+      let steps = 0;
+      const MAX_STEPS = 50000;
+
+      function backtrack(index) {
+        steps++;
+        if (steps > MAX_STEPS) return false;
+        if (index === n) return true;
+
+        const giver = orderedGivers[index];
+        const candidates = candidatesMap.get(giver);
+
+        for (const receiver of candidates) {
+          if (!usedReceivers.has(receiver)) {
+            usedReceivers.add(receiver);
+            assignment.set(giver, receiver);
+
+            if (backtrack(index + 1)) {
+              return true;
+            }
+
+            usedReceivers.delete(receiver);
+            assignment.delete(giver);
+          }
+        }
+        return false;
+      }
+
+      if (backtrack(0)) {
+        return assignment;
+      }
+      return null;
+    }
+
+    // =========================================================================
+    // 4. NAVEGAÇÃO ENTRE TELAS E DETECÇÃO DE URL
+    // =========================================================================
+
+    function showView(viewName) {
+      Object.values(views).forEach((el) => el.classList.add('hidden'));
+      views[viewName].classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function getTokenFromUrl() {
+      // Verifica hash (#s=...)
+      const hash = window.location.hash || '';
+      if (hash.startsWith('#s=')) {
+        return decodeURIComponent(hash.slice(3).split('&')[0]);
+      }
+      // Verifica query string (?s=...)
+      const params = new URLSearchParams(window.location.search);
+      if (params.has('s')) {
+        return params.get('s');
+      }
+      return null;
+    }
+
+    function routeApp() {
+      const urlToken = getTokenFromUrl();
+      if (urlToken) {
+        openRevealMode(urlToken);
+        return;
+      }
+
+      // Sem token na URL -> Modo Administrador
+      if (state.drawResults && state.drawResults.length > 0) {
+        renderResultsView();
+        showView('adminResults');
+      } else {
+        renderSetupView();
+        showView('adminSetup');
+      }
+    }
+
+    // =========================================================================
+    // 5. RENDERIZAÇÃO: MODO ADMIN (CONFIGURAÇÃO)
+    // =========================================================================
+
+    function renderSetupView() {
+      document.getElementById('input-event-name').value = state.eventName;
+      document.getElementById('input-event-value-min').value = state.eventValueMin;
+      document.getElementById('input-event-value-max').value = state.eventValueMax;
+      document.getElementById('input-event-date').value = state.eventDate;
+
+      renderParticipantList();
+      renderRestrictionsSection();
+      validateValueRange();
+    }
+
+    function renderParticipantList() {
+      const listEl = document.getElementById('participant-list');
+      const emptyEl = document.getElementById('participant-empty');
+      const countBadge = document.getElementById('participant-count-badge');
+
+      const count = state.participants.length;
+      countBadge.textContent = count === 1 ? '1 pessoa' : `${count} pessoas`;
+
+      if (count >= 3) {
+        countBadge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800';
+      } else {
+        countBadge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-600';
+      }
+
+      updateDrawButtonState();
+
+      if (count === 0) {
+        listEl.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      listEl.innerHTML = '';
+
+      state.participants.forEach((name, index) => {
+        const li = document.createElement('li');
+        li.className = 'flex items-center justify-between bg-slate-50 border border-slate-200/70 rounded-2xl px-4 py-3';
+
+        const left = document.createElement('div');
+        left.className = 'flex items-center gap-3 min-w-0';
+
+        const num = document.createElement('span');
+        num.className = 'w-7 h-7 rounded-full bg-rose-100 text-rose-700 text-xs font-bold flex items-center justify-center shrink-0';
+        num.textContent = index + 1;
+
+        const label = document.createElement('span');
+        label.className = 'font-medium text-slate-800 truncate';
+        label.textContent = name;
+
+        left.appendChild(num);
+        left.appendChild(label);
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'text-slate-400 hover:text-rose-600 hover:bg-rose-50 px-2.5 py-1.5 rounded-xl text-sm font-semibold transition shrink-0';
+        removeBtn.textContent = 'Remover';
+        removeBtn.addEventListener('click', () => removeParticipant(name));
+
+        li.appendChild(left);
+        li.appendChild(removeBtn);
+        listEl.appendChild(li);
+      });
+    }
+
+    function addParticipant(rawName) {
+      const name = rawName.trim();
+      const errorEl = document.getElementById('participant-error');
+      errorEl.classList.add('hidden');
+
+      if (!name) return;
+
+      // Verifica duplicidade ignorando maiúsculas/minúsculas
+      const exists = state.participants.some((p) => p.toLowerCase() === name.toLowerCase());
+      if (exists) {
+        errorEl.textContent = `O nome "${name}" já está na lista.`;
+        errorEl.classList.remove('hidden');
+        return;
+      }
+
+      state.participants.push(name);
+      saveState();
+      renderParticipantList();
+      renderRestrictionsSection();
+      document.getElementById('draw-error-box').classList.add('hidden');
+    }
+
+    function removeParticipant(name) {
+      state.participants = state.participants.filter((p) => p !== name);
+      // Remove restrições ligadas a essa pessoa
+      state.restrictions = state.restrictions.filter((r) => r.from !== name && r.to !== name);
+      saveState();
+      renderParticipantList();
+      renderRestrictionsSection();
+      document.getElementById('draw-error-box').classList.add('hidden');
+    }
+
+    function renderRestrictionsSection() {
+      const needMoreEl = document.getElementById('restrictions-need-more');
+      const controlsEl = document.getElementById('restrictions-controls');
+      const selectFrom = document.getElementById('select-res-from');
+      const selectTo = document.getElementById('select-res-to');
+      const listEl = document.getElementById('restriction-list');
+
+      if (state.participants.length < 3) {
+        needMoreEl.classList.remove('hidden');
+        controlsEl.classList.add('hidden');
+        return;
+      }
+
+      needMoreEl.classList.add('hidden');
+      controlsEl.classList.remove('hidden');
+
+      // Popula selects preservando seleção atual se possível
+      const prevFrom = selectFrom.value;
+      const prevTo = selectTo.value;
+
+      selectFrom.innerHTML = '';
+      selectTo.innerHTML = '';
+
+      state.participants.forEach((name) => {
+        const opt1 = document.createElement('option');
+        opt1.value = name;
+        opt1.textContent = name;
+        selectFrom.appendChild(opt1);
+
+        const opt2 = document.createElement('option');
+        opt2.value = name;
+        opt2.textContent = name;
+        selectTo.appendChild(opt2);
+      });
+
+      if (state.participants.includes(prevFrom)) selectFrom.value = prevFrom;
+      if (state.participants.includes(prevTo)) {
+        selectTo.value = prevTo;
+      } else if (state.participants.length > 1) {
+        selectTo.value = state.participants[1];
+      }
+
+      // Renderiza lista de restrições
+      listEl.innerHTML = '';
+      state.restrictions.forEach((res, idx) => {
+        const li = document.createElement('li');
+        li.className = 'flex items-center justify-between bg-rose-50/70 border border-rose-100 rounded-xl px-3.5 py-2.5 text-sm';
+
+        const text = document.createElement('span');
+        text.className = 'text-slate-800';
+        text.innerHTML = `<strong>${escapeHtml(res.from)}</strong> não tira <strong>${escapeHtml(res.to)}</strong>`;
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'text-rose-600 hover:text-rose-800 font-semibold text-xs px-2 py-1 rounded-lg hover:bg-rose-100 transition';
+        delBtn.textContent = 'Remover';
+        delBtn.addEventListener('click', () => {
+          state.restrictions.splice(idx, 1);
+          saveState();
+          renderRestrictionsSection();
+        });
+
+        li.appendChild(text);
+        li.appendChild(delBtn);
+        listEl.appendChild(li);
+      });
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // =========================================================================
+    // 6. RENDERIZAÇÃO: MODO ADMIN (DISTRIBUIÇÃO DE LINKS ANTI-SPOILER)
+    // =========================================================================
+
+    function updatePublicUrlCardUI() {
+      const warningEl = document.getElementById('public-url-warning');
+      const inputEl = document.getElementById('input-public-url');
+      const errorEl = document.getElementById('public-url-error');
+      const statusEl = document.getElementById('public-url-status');
+      const noHashCheckbox = document.getElementById('checkbox-url-no-hash');
+
+      if (inputEl.value !== state.publicUrl) {
+        inputEl.value = state.publicUrl;
+      }
+      noHashCheckbox.checked = Boolean(state.urlNoHash);
+
+      const envIsPublic = isCurrentEnvPublic();
+      const rawConfigured = (state.publicUrl || '').trim();
+      const validConfigured = validatePublicUrl(rawConfigured);
+      const effectiveBaseUrl = getEffectivePublicBaseUrl();
+
+      // Mostra aviso de ambiente temporário se o ambiente atual não for público e não houver URL válida configurada
+      if (!envIsPublic && !validConfigured) {
+        warningEl.classList.remove('hidden');
+      } else {
+        warningEl.classList.add('hidden');
+      }
+
+      // Validação em tempo real do campo digitado
+      if (rawConfigured && !validConfigured) {
+        errorEl.textContent =
+          'URL inválida. Use um endereço público começando com https:// ou http:// (sem blob:, file:, localhost ou scf.usercontent.goog).';
+        errorEl.classList.remove('hidden');
+        inputEl.classList.add('border-rose-500', 'ring-1', 'ring-rose-500');
+      } else {
+        errorEl.classList.add('hidden');
+        inputEl.classList.remove('border-rose-500', 'ring-1', 'ring-rose-500');
+      }
+
+      // Mensagem de status
+      if (effectiveBaseUrl) {
+        statusEl.className = 'text-xs font-medium text-emerald-700';
+        statusEl.textContent = state.urlNoHash
+          ? `✓ Links ativos (somente URL limpa + código): ${effectiveBaseUrl}`
+          : `✓ Links diretos ativos com: ${effectiveBaseUrl}#s=...`;
+      } else {
+        statusEl.className = 'text-xs font-medium text-amber-700';
+        statusEl.textContent = 'Modo somente código ativo: o WhatsApp enviará a mensagem limpa sem link quebrado.';
+      }
+    }
+
+    function renderResultsView() {
+      const eventNameEl = document.getElementById('results-event-name');
+      const eventMetaEl = document.getElementById('results-event-meta');
+      const progressBadge = document.getElementById('results-progress-badge');
+      const listEl = document.getElementById('results-list');
+
+      updatePublicUrlCardUI();
+
+      eventNameEl.textContent = state.eventName || 'Amigo Secreto da Família';
+
+      const formattedRange = getFormattedValueRange(state.eventValueMin, state.eventValueMax);
+      const metaParts = [];
+      if (formattedRange) metaParts.push(`💰 ${formattedRange}`);
+      if (state.eventDate) metaParts.push(`📅 ${state.eventDate}`);
+      eventMetaEl.textContent = metaParts.join(' • ') || 'Convites prontos para envio';
+
+      const total = state.drawResults.length;
+      const sentCount = state.drawResults.filter((item) => item.sent).length;
+      progressBadge.textContent = `${sentCount} de ${total} enviados`;
+
+      if (sentCount === total && total > 0) {
+        progressBadge.className = 'text-xs font-bold px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-800';
+      } else {
+        progressBadge.className = 'text-xs font-bold px-3 py-1.5 rounded-full bg-amber-100 text-amber-800';
+      }
+
+      const effectiveBaseUrl = getEffectivePublicBaseUrl();
+      listEl.innerHTML = '';
+
+      state.drawResults.forEach((item, index) => {
+        const card = document.createElement('div');
+        card.className = `bg-white rounded-3xl shadow-sm border p-4 sm:p-5 space-y-3.5 transition ${
+          item.sent ? 'border-emerald-200 bg-emerald-50/20' : 'border-slate-200/80'
+        }`;
+
+        // Topo do card: Nome + selo de status
+        const topRow = document.createElement('div');
+        topRow.className = 'flex items-center justify-between gap-2';
+
+        const nameEl = document.createElement('h3');
+        nameEl.className = 'text-lg font-bold text-slate-900 truncate';
+        nameEl.textContent = item.name;
+
+        const badge = document.createElement('button');
+        badge.type = 'button';
+        badge.title = item.sent ? 'Clique para desmarcar como enviado' : 'Clique para marcar como enviado';
+        if (item.sent) {
+          badge.className = 'shrink-0 text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 hover:bg-emerald-200 transition';
+          badge.textContent = '✓ Enviado';
+        } else {
+          badge.className = 'shrink-0 text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 transition';
+          badge.textContent = 'Pendente';
+        }
+        badge.addEventListener('click', () => toggleSentStatus(index));
+
+        topRow.appendChild(nameEl);
+        topRow.appendChild(badge);
+
+        // Botões de ação
+        const actionsRow = document.createElement('div');
+        actionsRow.className = 'grid grid-cols-1 sm:grid-cols-3 gap-2';
+
+        // 1) WhatsApp
+        const waBtn = document.createElement('button');
+        waBtn.type = 'button';
+        waBtn.className = 'flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-semibold text-sm py-3 px-3 rounded-2xl transition';
+        waBtn.innerHTML = '<span>💬</span><span>WhatsApp</span>';
+        waBtn.addEventListener('click', () => {
+          const link = buildParticipantLink(item.token);
+          const extraLines = [];
+          if (state.eventDate && state.eventDate.trim()) {
+            extraLines.push(`📅 Data: ${state.eventDate.trim()}`);
+          }
+          if (formattedRange) {
+            extraLines.push(`💰 Valor: ${formattedRange}`);
+          }
+          const extraBlock = extraLines.length > 0 ? `${extraLines.join('\n')}\n\n` : '';
+
+          let revealInstructions = '';
+          if (link && !state.urlNoHash) {
+            // Link direto clicável + código como fallback
+            revealInstructions =
+              `Clique no seu link secreto para descobrir quem você tirou:\n${link}\n\n` +
+              `Caso o link não abra direto, copie este código e cole no site:\n${item.token}`;
+          } else if (link && state.urlNoHash) {
+            // URL limpa sem #s + instrução para colar o código
+            revealInstructions =
+              `Abra o site do sorteio:\n${link}\n\n` +
+              `Depois toque em *"Já tenho um código de revelação"* e cole seu código secreto:\n${item.token}`;
+          } else {
+            // Modo somente código (sem link blob: ou local)
+            revealInstructions =
+              `Seu código secreto de revelação:\n${item.token}\n\n` +
+              `Copie o código acima e cole em *"Já tenho um código de revelação"* no site do Amigo Secreto para descobrir quem você tirou!`;
+          }
+
+          const msg =
+            `Olá, ${item.name}! 🎁\n\n` +
+            `Você foi convidado(a) para o *${state.eventName || 'Amigo Secreto'}*!\n` +
+            `${extraBlock}` +
+            revealInstructions;
+
+          const waUrl = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+          markAsSent(index);
+          window.open(waUrl, '_blank', 'noopener,noreferrer');
+        });
+
+        // 2) Copiar Link
+        const copyLinkBtn = document.createElement('button');
+        copyLinkBtn.type = 'button';
+        if (effectiveBaseUrl) {
+          copyLinkBtn.className = 'flex items-center justify-center gap-1.5 bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white font-semibold text-sm py-3 px-3 rounded-2xl transition';
+          copyLinkBtn.innerHTML = '<span>🔗</span><span>Copiar Link</span>';
+          copyLinkBtn.addEventListener('click', () => {
+            const link = buildParticipantLink(item.token);
+            if (link && copyToClipboard(link)) {
+              markAsSent(index);
+              showToast(
+                state.urlNoHash
+                  ? `URL do site copiada para ${item.name}!`
+                  : `Link de ${item.name} copiado!`
+              );
+            } else {
+              showToast('Não foi possível copiar automaticamente.');
+            }
+          });
+        } else {
+          copyLinkBtn.disabled = true;
+          copyLinkBtn.title = 'Configure a URL pública acima para gerar links';
+          copyLinkBtn.className = 'flex items-center justify-center gap-1.5 bg-slate-200 text-slate-400 font-semibold text-sm py-3 px-3 rounded-2xl cursor-not-allowed';
+          copyLinkBtn.innerHTML = '<span>🔗</span><span>Copiar Link</span>';
+        }
+
+        // 3) Copiar Código
+        const copyCodeBtn = document.createElement('button');
+        copyCodeBtn.type = 'button';
+        copyCodeBtn.className = 'flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-800 font-semibold text-sm py-3 px-3 rounded-2xl transition';
+        copyCodeBtn.innerHTML = '<span>🔑</span><span>Copiar Código</span>';
+        copyCodeBtn.addEventListener('click', () => {
+          if (copyToClipboard(item.token)) {
+            markAsSent(index);
+            showToast(`Código de ${item.name} copiado!`);
+          } else {
+            showToast('Não foi possível copiar automaticamente.');
+          }
+        });
+
+        actionsRow.appendChild(waBtn);
+        actionsRow.appendChild(copyLinkBtn);
+        actionsRow.appendChild(copyCodeBtn);
+
+        card.appendChild(topRow);
+        card.appendChild(actionsRow);
+
+        if (!effectiveBaseUrl) {
+          const hint = document.createElement('p');
+          hint.className = 'text-[11px] text-slate-400 text-center sm:text-left';
+          hint.textContent = '💡 Configure a URL pública acima para habilitar o botão Copiar Link.';
+          card.appendChild(hint);
+        }
+
+        listEl.appendChild(card);
+      });
+    }
+
+    function markAsSent(index) {
+      if (state.drawResults && state.drawResults[index]) {
+        state.drawResults[index].sent = true;
+        saveState();
+        renderResultsView();
+      }
+    }
+
+    function toggleSentStatus(index) {
+      if (state.drawResults && state.drawResults[index]) {
+        state.drawResults[index].sent = !state.drawResults[index].sent;
+        saveState();
+        renderResultsView();
+      }
+    }
+
+    // =========================================================================
+    // 7. MODO REVELAÇÃO (PARTICIPANTE)
+    // =========================================================================
+
+    function openRevealMode(token) {
+      const data = decodeToken(token);
+      if (!data) {
+        showView('invalid');
+        return;
+      }
+
+      // Preenche detalhes do evento
+      document.getElementById('reveal-event-name').textContent = data.e || 'Amigo Secreto da Família';
+
+      const detailsEl = document.getElementById('reveal-event-details');
+      detailsEl.innerHTML = '';
+
+      if (data.d) {
+        const spanDate = document.createElement('span');
+        spanDate.className = 'bg-slate-100 text-slate-700 font-medium px-3 py-1 rounded-full';
+        spanDate.textContent = `📅 ${data.d}`;
+        detailsEl.appendChild(spanDate);
+      }
+
+      if (data.v) {
+        const spanVal = document.createElement('span');
+        spanVal.className = 'bg-amber-50 text-amber-800 border border-amber-200/70 font-semibold px-3 py-1 rounded-full';
+        spanVal.textContent = `💰 ${data.v}`;
+        detailsEl.appendChild(spanVal);
+      }
+
+      document.getElementById('reveal-giver-name').textContent = `Olá, ${data.f}!`;
+      document.getElementById('reveal-receiver-name').textContent = data.t;
+
+      // Garante que comece sempre escondido (anti-spoiler)
+      document.getElementById('reveal-hidden-state').classList.remove('hidden');
+      document.getElementById('reveal-shown-state').classList.add('hidden');
+
+      showView('reveal');
+    }
+
+    // =========================================================================
+    // 8. EVENTOS E INTERAÇÕES
+    // =========================================================================
+
+    function bindEvents() {
+      // Campos do evento
+      document.getElementById('input-event-name').addEventListener('input', (e) => {
+        state.eventName = e.target.value;
+        saveState();
+      });
+      document.getElementById('input-event-value-min').addEventListener('input', (e) => {
+        state.eventValueMin = e.target.value;
+        saveState();
+        validateValueRange();
+      });
+      document.getElementById('input-event-value-max').addEventListener('input', (e) => {
+        state.eventValueMax = e.target.value;
+        saveState();
+        validateValueRange();
+      });
+      document.getElementById('input-event-date').addEventListener('input', (e) => {
+        state.eventDate = e.target.value;
+        saveState();
+      });
+
+      // Configuração de URL pública na tela de resultados
+      document.getElementById('input-public-url').addEventListener('input', (e) => {
+        state.publicUrl = e.target.value;
+        saveState();
+        renderResultsView();
+      });
+      document.getElementById('checkbox-url-no-hash').addEventListener('change', (e) => {
+        state.urlNoHash = e.target.checked;
+        saveState();
+        renderResultsView();
+      });
+
+      // Expandir/recolher restrições
+      document.getElementById('btn-toggle-restrictions').addEventListener('click', () => {
+        const panel = document.getElementById('restrictions-panel');
+        const chevron = document.getElementById('restrictions-chevron');
+        const isHidden = panel.classList.toggle('hidden');
+        chevron.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(180deg)';
+      });
+
+      // Adicionar restrição
+      document.getElementById('btn-add-restriction').addEventListener('click', () => {
+        const from = document.getElementById('select-res-from').value;
+        const to = document.getElementById('select-res-to').value;
+        const mutual = document.getElementById('checkbox-res-mutual').checked;
+        const errEl = document.getElementById('restriction-error');
+        errEl.classList.add('hidden');
+
+        if (!from || !to) return;
+        if (from === to) {
+          errEl.textContent = 'Selecione duas pessoas diferentes.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        const addPair = (a, b) => {
+          const exists = state.restrictions.some((r) => r.from === a && r.to === b);
+          if (!exists) state.restrictions.push({ from: a, to: b });
+        };
+
+        addPair(from, to);
+        if (mutual) addPair(to, from);
+
+        saveState();
+        renderRestrictionsSection();
+        document.getElementById('draw-error-box').classList.add('hidden');
+      });
+
+      // Realizar Sorteio
+      document.getElementById('btn-run-draw').addEventListener('click', () => {
+        const errorBox = document.getElementById('draw-error-box');
+        errorBox.classList.add('hidden');
+
+        if (!validateValueRange()) {
+          errorBox.textContent = 'Corrija a faixa de valor: o valor mínimo ("De") não pode ser maior que o valor máximo ("Até").';
+          errorBox.classList.remove('hidden');
+          return;
+        }
+
+        if (state.participants.length < 3) {
+          errorBox.textContent = 'Adicione pelo menos 3 participantes para realizar o sorteio.';
+          errorBox.classList.remove('hidden');
+          return;
+        }
+
+        const assignment = performDraw(state.participants, state.restrictions);
+        if (!assignment) {
+          errorBox.textContent =
+            'Não foi possível realizar o sorteio com as restrições atuais. Remova alguma restrição e tente novamente.';
+          errorBox.classList.remove('hidden');
+          return;
+        }
+
+        const eventName = (state.eventName || '').trim() || 'Amigo Secreto da Família';
+        const eventValue = getFormattedValueRange(state.eventValueMin, state.eventValueMax);
+        const eventDate = (state.eventDate || '').trim();
+
+        // Gera tokens ofuscados compactos [evento, dataLocal, faixaValor, quemTirou, amigoSecreto]
+        state.drawResults = state.participants.map((giver) => {
+          const receiver = assignment.get(giver);
+          const token = encodeToken([
+            eventName,
+            eventDate,
+            eventValue,
+            giver,
+            receiver,
+          ]);
+          return {
+            name: giver,
+            token,
+            sent: false,
+          };
+        });
+
+        saveState();
+        renderResultsView();
+        showView('adminResults');
+      });
+
+      // Botões de Revelação
+      document.getElementById('btn-reveal-secret').addEventListener('click', () => {
+        document.getElementById('reveal-hidden-state').classList.add('hidden');
+        document.getElementById('reveal-shown-state').classList.remove('hidden');
+      });
+
+      document.getElementById('btn-hide-secret').addEventListener('click', () => {
+        document.getElementById('reveal-shown-state').classList.add('hidden');
+        document.getElementById('reveal-hidden-state').classList.remove('hidden');
+      });
+
+      // Voltar ao início a partir da tela de revelação ou erro
+      const goHome = () => {
+        history.replaceState(null, '', getBaseUrl());
+        routeApp();
+      };
+      document.getElementById('btn-go-home-from-reveal').addEventListener('click', goHome);
+      document.getElementById('btn-back-to-start').addEventListener('click', goHome);
+
+      // Modal: Código Manual
+      const modalCode = document.getElementById('modal-code');
+      const inputManualCode = document.getElementById('input-manual-code');
+      const manualCodeError = document.getElementById('manual-code-error');
+
+      const openCodeModal = () => {
+        inputManualCode.value = '';
+        manualCodeError.classList.add('hidden');
+        modalCode.classList.remove('hidden');
+        inputManualCode.focus();
+      };
+      const closeCodeModal = () => modalCode.classList.add('hidden');
+
+      document.getElementById('btn-open-code-modal').addEventListener('click', openCodeModal);
+      document.getElementById('btn-try-code-again').addEventListener('click', openCodeModal);
+      document.getElementById('btn-close-code-modal').addEventListener('click', closeCodeModal);
+      document.getElementById('btn-cancel-code-modal').addEventListener('click', closeCodeModal);
+
+      document.getElementById('btn-submit-manual-code').addEventListener('click', () => {
+        const raw = inputManualCode.value.trim();
+        if (!raw) {
+          manualCodeError.textContent = 'Cole o código recebido para continuar.';
+          manualCodeError.classList.remove('hidden');
+          return;
+        }
+        const decoded = decodeToken(raw);
+        if (!decoded) {
+          manualCodeError.textContent = 'Código inválido. Verifique se copiou ele completo.';
+          manualCodeError.classList.remove('hidden');
+          return;
+        }
+        closeCodeModal();
+        openRevealMode(raw);
+      });
+
+      // Modal: Confirmar Novo Sorteio
+      const modalReset = document.getElementById('modal-confirm-reset');
+      document.getElementById('btn-new-draw').addEventListener('click', () => {
+        modalReset.classList.remove('hidden');
+      });
+      document.getElementById('btn-cancel-reset').addEventListener('click', () => {
+        modalReset.classList.add('hidden');
+      });
+      document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+        modalReset.classList.add('hidden');
+        state.drawResults = null;
+        saveState();
+        renderSetupView();
+        showView('adminSetup');
+        showToast('Pronto! Você pode configurar um novo sorteio.');
+      });
+
+      // Detecta mudanças na hash da URL em tempo real
+      window.addEventListener('hashchange', routeApp);
+    }
+
+    // Inicialização
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      bindEvents();
+      routeApp();
+    });
+  </script>
+</body>
+</html>
